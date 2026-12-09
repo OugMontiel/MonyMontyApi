@@ -1,16 +1,19 @@
 // Contiene la interfaz para interactuar con la base de datos o cualquier otro tipo de almacenamiento de datos.
 const UserModelo = require("../models/userModel");
+const HttpError = require("../../../core/utils/HttpError");
 
 class UserRepository {
   constructor() {
     this.insUserModelo = new UserModelo();
   }
-  async createUser(userData) {
+  async createUser(userData, options = {}) {
     try {
-      return await this.insUserModelo.createUser(userData);
+      return await this.insUserModelo.createUser(userData, options);
     } catch (error) {
-      // console.error("Error:", error);
-      throw new Error(JSON.stringify({status: 500, message: "Error saving user"}));
+      if (error?.code === 11000) {
+        throw error;
+      }
+      throw new HttpError(500, "Error al guardar el usuario");
     }
   }
   async getById(id) {
