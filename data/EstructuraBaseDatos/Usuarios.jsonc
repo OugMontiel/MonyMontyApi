@@ -17,7 +17,7 @@
   
   /* --- PLAN Y CONTROL--- */
   "estado": "ACTIVO", // Control de acceso: ACTIVO, SUSPENDIDO, INACTIVO
-  "planId": "BASICO", // Determina límites de la colección 'planes': BASICO | PRO | PLUS
+  "planId": "ObjectId('...')", // Referencia al _id de 'Planes'
 
     /* --- AUDITORÍA LEGAL --- */
   "legal": {

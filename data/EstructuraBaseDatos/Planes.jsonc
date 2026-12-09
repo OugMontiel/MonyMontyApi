@@ -12,7 +12,7 @@
   "esGratis": false, // true solo en FREE
   "diasDelPlan": 14, // Dias de duracion del plan 
   "periodoFacturacion": null, // MENSUAL | ANUAL | null (null en FREE y TRIAL)
-  "Precios":[
+  "precios": [
     {
       "precio": 0,
       "divisaId": "ObjectId('...')" // Referencia al _id de 'Divisas' (ej. COP)
