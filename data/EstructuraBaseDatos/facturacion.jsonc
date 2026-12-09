@@ -1,6 +1,7 @@
 /**
  * ARCHIVO: facturacion.schema.jsonc
  * DESCRIPCIÓN: Historial de pagos y vigencias por usuario.
+ * NOTA: Las pruebas gratuitas ($0) también generan un documento en esta colección con estado "PAGADO" para controlar su vigencia.
  */
 {
   "_id": "ObjectId('...')",
@@ -10,7 +11,7 @@
   /* --- DETALLE DEL COBRO --- */
   "monto": 59900,
   "divisaId": "ObjectId('...')",   // Referencia al _id de 'Divisas'
-  "estado": "PAGADO",              // PENDIENTE | PAGADO | FALLIDO | REEMBOLSADO
+  "estado": "PAGADO",              // PENDIENTE | PAGADO | FALLIDO | REEMBOLSADO (pruebas gratuitas $0 también usan "PAGADO")
   "pasarela": "WOMPI",             // WOMPI | PAYU | STRIPE | MANUAL
   "referenciaExterna": "tx_98765",
 
