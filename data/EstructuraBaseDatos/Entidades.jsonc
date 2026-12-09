@@ -12,7 +12,7 @@
 
   /* --- BALANCE Y MONEDA --- */
   "saldoInicial": 500000,
-  "divisaId": "COP",
+  "divisaId": "ObjectId('...')", // Referencia al _id de 'Divisas'
 
   /* --- TIMESTAMPS DE CICLO DE VIDA --- */
   "createdAt": "ISODate()", // Fecha exacta de registro

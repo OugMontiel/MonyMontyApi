@@ -9,7 +9,7 @@
 
   /* --- DETALLE DEL COBRO --- */
   "monto": 59900,
-  "moneda": "COP",                 // Recomendado usar estándar ISO: "COP" | "USD"
+  "divisaId": "ObjectId('...')",   // Referencia al _id de 'Divisas'
   "estado": "PAGADO",              // PENDIENTE | PAGADO | FALLIDO | REEMBOLSADO
   "pasarela": "WOMPI",             // WOMPI | PAYU | STRIPE | MANUAL
   "referenciaExterna": "tx_98765",

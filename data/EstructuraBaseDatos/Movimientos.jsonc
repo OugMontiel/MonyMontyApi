@@ -12,7 +12,7 @@
 
   /* --- CLASIFICACIÓN Y RELACIONES --- */
   "entidadId": "ObjectId('...')", // Si es null es tipo transferencia
-  "divisaId": "COP", // Código ISO de la moneda
+  "divisaId": "ObjectId('...')", // Referencia al _id de 'Divisas'
   "categoriaId": "ObjectId('...')",
   "subcategoriaId": "ObjectId('...')",
 

@@ -15,11 +15,11 @@
   "Precios":[
     {
       "precio": 0,
-      "moneda": "COP"
+      "divisaId": "ObjectId('...')" // Referencia al _id de 'Divisas' (ej. COP)
     },
     {
       "precio": 0,
-      "moneda": "dolar"
+      "divisaId": "ObjectId('...')" // Referencia al _id de 'Divisas' (ej. USD)
     }
   ], 
 
