@@ -45,7 +45,6 @@
       "uploadedAt": "ISODate()",
     },
   ],
-  "isDeleted": false, // Nunca se eliminan físicamente los documentos
 
   /* --- TIMESTAMPS DE CICLO DE VIDA --- */
   "createdAt": "ISODate()", // Fecha exacta de registro
