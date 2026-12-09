@@ -59,27 +59,13 @@ class UserValidator {
         .withMessage("Género debe ser Femenino o Masculino"),
 
       // Validación para la fecha de nacimiento (ISO8601 y >= 18 años en servidor)
-      body("fechaNacimiento")
-        .notEmpty()
-        .withMessage("La fecha de nacimiento es requerida")
-        .isISO8601()
-        .withMessage("La fecha de nacimiento debe ser una fecha válida en formato ISO8601")
-        .custom((value) => {
-          const birthDate = new Date(value);
-          if (Number.isNaN(birthDate.getTime())) {
-            throw new Error("La fecha de nacimiento debe ser una fecha válida");
-          }
-          const today = new Date();
-          let age = today.getUTCFullYear() - birthDate.getUTCFullYear();
-          const monthDiff = today.getUTCMonth() - birthDate.getUTCMonth();
-          if (monthDiff < 0 || (monthDiff === 0 && today.getUTCDate() < birthDate.getUTCDate())) {
-            age--;
-          }
-          if (age < 18) {
-            throw new Error("Debes ser mayor o igual a 18 años para registrarte");
-          }
-          return true;
-        }),
+      Validador.requiredMinAge(
+        "fechaNacimiento",
+        18,
+        "La fecha de nacimiento es requerida",
+        "La fecha de nacimiento debe ser una fecha válida en formato ISO8601",
+        "Debes ser mayor o igual a 18 años para registrarte"
+      ),
         
       // Validación para el avatar
       body("avatar")
