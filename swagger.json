@@ -263,10 +263,190 @@
         }
       },
       "post": {
-        "description": "",
+        "summary": "Registra un nuevo usuario y su vigencia inicial de facturación",
+        "description": "Crea un usuario en la colección 'user' y su registro inicial en 'facturacion' dentro de una transacción atómica. Valida mayoría de edad (>= 18 años), complejidad de contraseña, aceptación legal estricta, unicidad de correo y disponibilidad del plan.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nombre",
+                  "apellido",
+                  "fechaNacimiento",
+                  "genero",
+                  "email",
+                  "password",
+                  "planId",
+                  "acceptLegal",
+                  "legalVersion"
+                ],
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "description": "Nombre del usuario",
+                    "example": "Carlos"
+                  },
+                  "apellido": {
+                    "type": "string",
+                    "description": "Apellido del usuario",
+                    "example": "Montiel"
+                  },
+                  "fechaNacimiento": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Fecha de nacimiento en formato ISO8601 (debe ser mayor o igual a 18 años según la fecha del servidor)",
+                    "example": "1995-05-15"
+                  },
+                  "genero": {
+                    "type": "string",
+                    "enum": ["Femenino", "Masculino"],
+                    "description": "Género del usuario",
+                    "example": "Masculino"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Correo electrónico único (normalizado con trim y minúsculas)",
+                    "example": "carlos.montiel@ejemplo.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 8,
+                    "description": "Mínimo 8 caracteres, al menos 1 mayúscula, 1 número y 1 símbolo",
+                    "example": "Segura2026!"
+                  },
+                  "planId": {
+                    "type": "string",
+                    "pattern": "^[0-9a-fA-F]{24}$",
+                    "description": "ObjectId (24 caracteres hexadecimales) de un plan activo y disponible en la colección 'planes'",
+                    "example": "65f1a2b3c4d5e6f7a8b9c0d1"
+                  },
+                  "acceptLegal": {
+                    "type": "boolean",
+                    "enum": [true],
+                    "description": "Debe ser estrictamente true para aceptar términos y política de privacidad",
+                    "example": true
+                  },
+                  "legalVersion": {
+                    "type": "string",
+                    "description": "Versión de los términos legales aceptados enviada por el frontend",
+                    "example": "2026-01"
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "default": {
-            "description": ""
+          "201": {
+            "description": "Usuario y facturación inicial creados con éxito.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Tu cuenta fue creada con éxito."
+                    },
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "example": "67562f1a8c4d2e0012ab34cd"
+                        },
+                        "email": {
+                          "type": "string",
+                          "example": "carlos.montiel@ejemplo.com"
+                        },
+                        "planId": {
+                          "type": "string",
+                          "example": "65f1a2b3c4d5e6f7a8b9c0d1"
+                        },
+                        "periodoFin": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true,
+                          "example": "2026-12-22T00:00:00.000Z"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Errores de validación de entrada o plan inválido/no disponible.",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "validationErrors": {
+                    "summary": "Errores de validación de campos",
+                    "value": {
+                      "errors": [
+                        {
+                          "type": "field",
+                          "msg": "Debes ser mayor o igual a 18 años para registrarte",
+                          "path": "fechaNacimiento",
+                          "location": "body"
+                        }
+                      ]
+                    }
+                  },
+                  "invalidPlan": {
+                    "summary": "Plan inexistente o no disponible",
+                    "value": {
+                      "message": "El plan seleccionado no existe o no está disponible."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto: el correo electrónico ya se encuentra registrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "EMAIL_ALREADY_EXISTS"
+                    },
+                    "field": {
+                      "type": "string",
+                      "example": "email"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Ya existe una cuenta registrada con este correo."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno del servidor controlado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Internal Server Error"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
