@@ -1,7 +1,7 @@
 /**
  * ARCHIVO: user.schema.jsonc
  * DESCRIPCIÓN: Estructura de la colección 'Usuarios'.
- * NOTA: Este esquema soporta auditoría detallada y control de planes SaaS.
+ * NOTA: Este esquema soporta auditoría detallada y control de planes SaaS con tarifas versionadas.
  */
 {
   "_id": "ObjectId('...')",
@@ -14,17 +14,20 @@
   "tokenSesion": "", // Token de sesion
   "tokenRecuperacion": "", // Token de recuperacion
   "avatar": null, // URL del avatar del usuario
-  
-  /* --- PLAN Y CONTROL--- */
-  "estado": "ACTIVO", // Control de acceso: ACTIVO, SUSPENDIDO, INACTIVO
-  "planId": "ObjectId('...')", // Referencia al _id de 'Planes'
 
-    /* --- AUDITORÍA LEGAL --- */
+  /* --- PLAN Y CONTROL --- */
+  "estado": "ACTIVO", // Control de acceso: ACTIVO, SUSPENDIDO, INACTIVO
+  "suscripcion": {
+    "planId": "ObjectId('...')", // Referencia al _id de 'planes'
+    "tarifaId": "ObjectId('...')" // Referencia al _id de la tarifa contratada en 'planes.tarifas'
+  },
+
+  /* --- AUDITORÍA LEGAL --- */
   "legal": {
     "aceptado": true,
     "version": "2026-01",
     "fechaAceptacion": "ISODate()"
-  },  
+  },
 
   /* --- TIMESTAMPS DE CICLO DE VIDA --- */
   "createdAt": "ISODate()", // Fecha exacta de registro
@@ -35,15 +38,15 @@
   "auditoria": {
     "creadoPor": {
       "usuarioId": "ObjectId('...')", // Útil en sistemas con registro por administrador
-      "nombre": "Montiel", // Denormalizado para evitar búsquedas extras
+      "nombre": "Montiel" // Denormalizado para evitar búsquedas extras
     },
     "editadoPor": {
       "usuarioId": "ObjectId('...')",
-      "nombre": "Montiel", // Tracking de quién realizó el último cambio
+      "nombre": "Montiel" // Tracking de quién realizó el último cambio
     },
     "eliminadoPor": {
       "usuarioId": "ObjectId('...')",
-      "nombre": "Montiel", // Responsable de la baja del registro
+      "nombre": "Montiel" // Responsable de la baja del registro
     },
   },
 }

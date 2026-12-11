@@ -1,24 +1,31 @@
 /**
  * ARCHIVO: facturacion.schema.jsonc
- * DESCRIPCIÓN: Historial de pagos y vigencias por usuario.
- * NOTA: Las pruebas gratuitas ($0) también generan un documento en esta colección con estado "PAGADO" para controlar su vigencia.
+ * DESCRIPCIÓN: Historial de pagos, pruebas gratuitas y vigencias por usuario.
+ * NOTA:
+ *   - Las pruebas gratuitas y el plan FREE ($0) también generan un documento con estado "PAGADO" para controlar su vigencia en el calendario.
+ *   - familiaPlan + diasBonificados permiten validar que el beneficio de días gratis se consuma 1 sola vez por nivel de plan.
  */
 {
   "_id": "ObjectId('...')",
-  "usuarioId": "ObjectId('...')",  // Referencia a 'Usuarios'
-  "planId": "ObjectId('...')",     // Referencia al _id de 'Planes'
+  "usuarioId": "ObjectId('...')", // Referencia a 'user'
+  "planId": "ObjectId('...')", // Referencia al _id de 'planes'
+  "tarifaId": "ObjectId('...')", // Referencia al _id de la tarifa dentro de 'planes.tarifas'
+  "familiaPlan": "BASICO", // FREE | BASICO | PREMIUM (clave para validar beneficio 1 sola vez por nivel)
+  "tipo": "PAGO", // GRATIS | TRIAL | PAGO
 
   /* --- DETALLE DEL COBRO --- */
-  "monto": 59900,
-  "divisaId": "ObjectId('...')",   // Referencia al _id de 'Divisas'
-  "estado": "PAGADO",              // PENDIENTE | PAGADO | FALLIDO | REEMBOLSADO (pruebas gratuitas $0 también usan "PAGADO")
-  "pasarela": "WOMPI",             // WOMPI | PAYU | STRIPE | MANUAL
-  "referenciaExterna": "tx_98765",
+  "monto": 6900, // Snapshot inmutable del monto cobrado (0 en GRATIS y TRIAL)
+  "divisaId": "ObjectId('...')", // Referencia al _id de 'divisas'
+  "estado": "PAGADO", // PENDIENTE | PAGADO | FALLIDO | REEMBOLSADO
+  "pasarela": "WOMPI", // WOMPI | PAYU | STRIPE | MANUAL | null (null en GRATIS y TRIAL)
+  "referenciaExterna": "tx_98765", // Referencia de la pasarela o null
 
-  /* --- VIGENCIA  --- */
+  /* --- VIGENCIA Y CALENDARIO --- */
+  "diasBase": 30, // Días base de la tarifa (90 en FREE, 0 en TRIAL puro, 30/365 en PAGO)
+  "diasBonificados": 7, // Días extra/prueba otorgados en esta operación (0 si ya consumió el beneficio de familiaPlan)
   "periodoInicio": "ISODate()",
-  "periodoFin": "ISODate()",       // periodoInicio + plan.diasDelPlan
-  "fechaPago": "ISODate()",
+  "periodoFin": "ISODate()", // periodoInicio + (diasBase + diasBonificados) días
+  "fechaPago": "ISODate()", // Fecha real de pago o null si monto es 0
 
   /* --- TIMESTAMPS Y AUDITORÍA --- */
   "createdAt": "ISODate()",
