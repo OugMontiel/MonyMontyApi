@@ -42,4 +42,8 @@ dist-ssr
 *.pem
 UserVpsNew.pem
 
+# Documentación del desarrollo
 DocDesarrollo.md
+
+# Base de datos Respaldo 
+data/DatosDeLaBaseDeDatos
