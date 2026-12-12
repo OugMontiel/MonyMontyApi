@@ -33,6 +33,7 @@ class PlanService {
           activa: tarifa.activa,
           vigenteDesde: tarifa.vigenteDesde,
           vigenteHasta: tarifa.vigenteHasta,
+          ui: tarifa.ui || null,
           precios: iso ? preciosEnriquecidos.filter((p) => p.codigoIso === iso) : preciosEnriquecidos,
         };
       });

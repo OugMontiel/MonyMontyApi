@@ -602,6 +602,22 @@
                                   "nullable": true,
                                   "example": null
                                 },
+                                "ui": {
+                                  "type": "object",
+                                  "nullable": true,
+                                  "properties": {
+                                    "etiqueta": {
+                                      "type": "string",
+                                      "nullable": true,
+                                      "example": "Mensual"
+                                    },
+                                    "cadencia": {
+                                      "type": "string",
+                                      "nullable": true,
+                                      "example": "/ mes"
+                                    }
+                                  }
+                                },
                                 "precios": {
                                   "type": "array",
                                   "items": {

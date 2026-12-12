@@ -34,7 +34,11 @@
         }
       ],
       "vigenteDesde": "ISODate()", // Inicio de vigencia comercial
-      "vigenteHasta": null // Se llena al desactivar esta versión de tarifa
+      "vigenteHasta": null, // Se llena al desactivar esta versión de tarifa
+      "ui": {
+        "etiqueta": "Mensual", // Etiqueta visible del periodo en el selector (null en FREE)
+        "cadencia": "/ mes" // Texto junto al precio (ej: "/ mes", "/ año", "para siempre", "pago único")
+      }
     }
   ],
 
