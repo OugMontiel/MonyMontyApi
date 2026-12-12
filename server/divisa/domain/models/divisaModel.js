@@ -16,7 +16,7 @@ class DivisaModel {
               id: "$_id", // Keeping 'id' for compatibility if needed, but 'value' is main
               value: "$_id",
               label: {
-                $concat: ["$tipo", " - ", "$_id", " - ", "$nombre"],
+                $concat: ["$tipo", " - ", "$codigoIso", " - ", "$nombre"],
               },
             },
           },
@@ -28,6 +28,20 @@ class DivisaModel {
       throw {
         status: 500,
         message: "Error al obtener las divisas",
+        metadata: {errorOriginal: error.message},
+      };
+    }
+  }
+
+  async buscarPorCodigoIso(codigoIso) {
+    try {
+      const collection = this.dbConnection.db.collection("divisas");
+      return await collection.findOne({codigoIso, deletedAt: null});
+    } catch (error) {
+      console.error("ErrorModelo: buscarPorCodigoIso divisa", error);
+      throw {
+        status: 500,
+        message: "Error al buscar la divisa por código ISO",
         metadata: {errorOriginal: error.message},
       };
     }

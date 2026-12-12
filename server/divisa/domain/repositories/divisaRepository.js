@@ -16,6 +16,18 @@ class DivisaRepository {
       };
     }
   }
+
+  async obtenerPorCodigoIso(codigoIso) {
+    try {
+      return await this.divisaModel.buscarPorCodigoIso(codigoIso);
+    } catch (error) {
+      console.error("Error en repositorio - obtener divisa por código ISO:", error);
+      throw {
+        status: 500,
+        message: "Error al obtener la divisa de la base de datos",
+      };
+    }
+  }
 }
 
 module.exports = new DivisaRepository();

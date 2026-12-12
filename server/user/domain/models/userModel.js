@@ -6,15 +6,16 @@ class User {
     // Crear una única instancia de conexión a la base de datos
     this.dbConnection = ConnectToDatabase;
   }
-  async createUser(userData) {
+  async createUser(userData, {session} = {}) {
     try {
-      // console.log("Datos del usuario a insertar:", userData);
-
-      // console.log("Conexión abierta:", this.dbConnection.db?.databaseName);
       const collection = this.dbConnection.db.collection("user");
-      const res = await collection.insertMany([userData]);
+      const options = session ? {session} : {};
+      const res = await collection.insertOne(userData, options);
       return res;
     } catch (error) {
+      if (error?.code === 11000) {
+        throw error;
+      }
       throw new Error(`Error al insertar usuario: ${error.message}`);
     }
   }

@@ -3,6 +3,7 @@ const jwt = require("jsonwebtoken");
 
 const {validationResult} = require("express-validator");
 const UserService = require("../services/userService");
+const handleError = require("../../../core/application/controllers/handleError");
 
 class UserController {
   constructor() {
@@ -24,26 +25,16 @@ class UserController {
       // Validar si hay errores
       if (!this.validarExpres(req, res)) return;
 
-      if (!req.body.avatar) {
-        req.body.avatar = null;
-      }
-
-      // Verificar si ya existe el correo
-      const existente = await this.insUserService.validarSiExisteUsuarioPorEmail(req.body.email);
-      if (existente) {
-        return res.status(400).json({message: "El correo ya está registrado."});
-      }
-
-      // Crear el usuario
+      // Crear el usuario y su facturación inicial de forma atómica
       const user = await this.insUserService.createUser(req.body);
 
       // Responder con éxito
-      res.status(201).json(user);
+      return res.status(201).json({
+        message: "Tu cuenta fue creada con éxito.",
+        user,
+      });
     } catch (error) {
-      // console.error("Error:", error);
-
-      const errorObj = JSON.parse(error.message);
-      res.status(errorObj.status).json({message: errorObj.message});
+      return handleError(res, error);
     }
   }
   // obtener un Usuario por ID

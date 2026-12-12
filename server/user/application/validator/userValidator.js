@@ -5,7 +5,7 @@ const Validador = require("../../../core/application/validador/Validador"); // I
 class UserValidator {
   /**
    * Instancia única de la clase (Singleton).
-   * @type {Validador}
+   * @type {UserValidator}
    * @private
    */
   static instancia;
@@ -13,11 +13,11 @@ class UserValidator {
   /**
    * Si ya existe una instancia, devuelve la misma.
    * @constructor
-   * @returns {Validador} Instancia única de la clase
+   * @returns {UserValidator} Instancia única de la clase
    */
   constructor() {
-    if (Validador.instancia) return Validador.instancia;
-    Validador.instancia = this;
+    if (UserValidator.instancia) return UserValidator.instancia;
+    UserValidator.instancia = this;
   }
 
   /**
@@ -26,40 +26,47 @@ class UserValidator {
    */
   validateUserData = () => {
     return [
-      // Validación de FullName
-      body("nombre").notEmpty().withMessage("El nombre es obligatorio").isString(),
+      // Validación de nombre
+      body("nombre").isString().withMessage("El nombre debe ser texto").trim().notEmpty().withMessage("El nombre es obligatorio"),
 
-      // Validación de Apellido
-      body("apellido").notEmpty().withMessage("El apellido es obligatorio").isString(),
+      // Validación de apellido
+      body("apellido").isString().withMessage("El apellido debe ser texto").trim().notEmpty().withMessage("El apellido es obligatorio"),
 
-      // Validación de email
+      // Validación y normalización de email
       body("email")
+        .isString()
+        .withMessage("El correo electrónico debe ser texto")
+        .customSanitizer((value) => (typeof value === "string" ? value.trim().toLowerCase() : value))
         .notEmpty()
         .withMessage("Agregar un correo electrónico")
         .isEmail()
         .withMessage("Por favor, introduce una dirección de correo electrónico válida"),
 
-      // Validación para el plan de usuario
+      // Validación para el plan de usuario (ObjectId de 24 caracteres hexadecimales)
       body("planId")
-        .exists()
-        .withMessage("planId is required")
-        .custom((value) => ["free", "basic", "premium"].includes(value?.toLowerCase()))
-        .withMessage("Plan debe ser una opcion valida"),
+        .notEmpty()
+        .withMessage("El planId es obligatorio")
+        .isString()
+        .withMessage("El planId debe ser una cadena de texto")
+        .isMongoId()
+        .withMessage("El planId debe ser un ObjectId válido"),
 
-      // para el genero
+      // Validación de género
       body("genero")
         .exists()
-        .withMessage("El genero es requerido")
+        .withMessage("El género es requerido")
         .isIn(["Femenino", "Masculino"])
         .withMessage("Género debe ser Femenino o Masculino"),
 
-      // Validación para la fecha de nacimiento
-      body("fechaNacimiento")
-        .notEmpty()
-        .withMessage("La fecha nacimiento es requerida")
-        .isISO8601()
-        .withMessage("La fecha Nacimiento debe ser una fecha válida"),
-
+      // Validación para la fecha de nacimiento (ISO8601 y >= 18 años en servidor)
+      Validador.requiredMinAge(
+        "fechaNacimiento",
+        18,
+        "La fecha de nacimiento es requerida",
+        "La fecha de nacimiento debe ser una fecha válida en formato ISO8601",
+        "Debes ser mayor o igual a 18 años para registrarte"
+      ),
+        
       // Validación para el avatar
       body("avatar")
         .optional()
@@ -68,14 +75,35 @@ class UserValidator {
         .matches(/\.(jpg|jpeg|png|gif|webp)$/i)
         .withMessage("El avatar debe ser un formato de imagen valido"),
 
-      // Validación de password (asegurarse que la contraseña no esté en texto plano)
+      // Validación de password (mín. 8 caracteres, 1 mayúscula, 1 número, 1 símbolo)
       body("password")
+        .isString()
+        .withMessage("La contraseña debe ser texto")
         .notEmpty()
         .withMessage("Agregar una contraseña")
         .isLength({min: 8})
-        .withMessage("La contraseña debe tener al menos 8 caracteres"),
+        .withMessage("La contraseña debe tener al menos 8 caracteres")
+        .matches(/[A-Z]/)
+        .withMessage("La contraseña debe contener al menos una letra mayúscula")
+        .matches(/[0-9]/)
+        .withMessage("La contraseña debe contener al menos un número")
+        .matches(/[^A-Za-z0-9\s]/)
+        .withMessage("La contraseña debe contener al menos un símbolo"),
 
-      body("acceptLegal").isBoolean().withMessage("Debes aceptar la política de privacidad y términos y condiciones"),
+      // Validación estricta de aceptación legal
+      body("acceptLegal")
+        .exists()
+        .withMessage("Debes aceptar la política de privacidad y términos y condiciones")
+        .custom((value) => value === true)
+        .withMessage("Debes aceptar la política de privacidad y términos y condiciones"),
+
+      // Validación de versión legal enviada por el frontend
+      body("legalVersion")
+        .isString()
+        .withMessage("La versión legal debe ser una cadena de texto")
+        .trim()
+        .notEmpty()
+        .withMessage("La versión legal es obligatoria"),
 
       // Reglas reutilizables desde el Validador global
       Validador.noQueryParams(),

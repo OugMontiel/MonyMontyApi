@@ -263,10 +263,190 @@
         }
       },
       "post": {
-        "description": "",
+        "summary": "Registra un nuevo usuario y su vigencia inicial de facturación",
+        "description": "Crea un usuario en la colección 'user' y su registro inicial en 'facturacion' dentro de una transacción atómica. Valida mayoría de edad (>= 18 años), complejidad de contraseña, aceptación legal estricta, unicidad de correo y disponibilidad del plan.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nombre",
+                  "apellido",
+                  "fechaNacimiento",
+                  "genero",
+                  "email",
+                  "password",
+                  "planId",
+                  "acceptLegal",
+                  "legalVersion"
+                ],
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "description": "Nombre del usuario",
+                    "example": "Carlos"
+                  },
+                  "apellido": {
+                    "type": "string",
+                    "description": "Apellido del usuario",
+                    "example": "Montiel"
+                  },
+                  "fechaNacimiento": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Fecha de nacimiento en formato ISO8601 (debe ser mayor o igual a 18 años según la fecha del servidor)",
+                    "example": "1995-05-15"
+                  },
+                  "genero": {
+                    "type": "string",
+                    "enum": ["Femenino", "Masculino"],
+                    "description": "Género del usuario",
+                    "example": "Masculino"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Correo electrónico único (normalizado con trim y minúsculas)",
+                    "example": "carlos.montiel@ejemplo.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 8,
+                    "description": "Mínimo 8 caracteres, al menos 1 mayúscula, 1 número y 1 símbolo",
+                    "example": "Segura2026!"
+                  },
+                  "planId": {
+                    "type": "string",
+                    "pattern": "^[0-9a-fA-F]{24}$",
+                    "description": "ObjectId (24 caracteres hexadecimales) de un plan activo y disponible en la colección 'planes'",
+                    "example": "65f1a2b3c4d5e6f7a8b9c0d1"
+                  },
+                  "acceptLegal": {
+                    "type": "boolean",
+                    "enum": [true],
+                    "description": "Debe ser estrictamente true para aceptar términos y política de privacidad",
+                    "example": true
+                  },
+                  "legalVersion": {
+                    "type": "string",
+                    "description": "Versión de los términos legales aceptados enviada por el frontend",
+                    "example": "2026-01"
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
-          "default": {
-            "description": ""
+          "201": {
+            "description": "Usuario y facturación inicial creados con éxito.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Tu cuenta fue creada con éxito."
+                    },
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "example": "67562f1a8c4d2e0012ab34cd"
+                        },
+                        "email": {
+                          "type": "string",
+                          "example": "carlos.montiel@ejemplo.com"
+                        },
+                        "planId": {
+                          "type": "string",
+                          "example": "65f1a2b3c4d5e6f7a8b9c0d1"
+                        },
+                        "periodoFin": {
+                          "type": "string",
+                          "format": "date-time",
+                          "nullable": true,
+                          "example": "2026-12-22T00:00:00.000Z"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Errores de validación de entrada o plan inválido/no disponible.",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "validationErrors": {
+                    "summary": "Errores de validación de campos",
+                    "value": {
+                      "errors": [
+                        {
+                          "type": "field",
+                          "msg": "Debes ser mayor o igual a 18 años para registrarte",
+                          "path": "fechaNacimiento",
+                          "location": "body"
+                        }
+                      ]
+                    }
+                  },
+                  "invalidPlan": {
+                    "summary": "Plan inexistente o no disponible",
+                    "value": {
+                      "message": "El plan seleccionado no existe o no está disponible."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto: el correo electrónico ya se encuentra registrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "EMAIL_ALREADY_EXISTS"
+                    },
+                    "field": {
+                      "type": "string",
+                      "example": "email"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Ya existe una cuenta registrada con este correo."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno del servidor controlado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Internal Server Error"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -317,6 +497,289 @@
         "responses": {
           "default": {
             "description": ""
+          }
+        }
+      }
+    },
+    "/plan": {
+      "get": {
+        "summary": "Obtiene los planes disponibles y visibles en registro",
+        "description": "Endpoint público que retorna el catálogo de planes habilitados (disponible: true, ui.visibleEnRegistro: true, deletedAt: null), ordenados por ui.orden. Incluye únicamente tarifas activas (activa: true) con sus precios enriquecidos con información de la divisa.",
+        "parameters": [
+          {
+            "name": "divisa",
+            "in": "query",
+            "required": false,
+            "description": "Código ISO 4217 de 3 letras para filtrar los precios de cada tarifa (ej: COP, USD, EUR). Si se omite, devuelve todas las divisas disponibles.",
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 3,
+              "example": "COP"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Catálogo de planes obtenido exitosamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Planes obtenidos exitosamente"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "_id": {
+                            "type": "string",
+                            "example": "6b1c300068bd7e032aa68102"
+                          },
+                          "codigo": {
+                            "type": "string",
+                            "example": "BASICO"
+                          },
+                          "familia": {
+                            "type": "string",
+                            "example": "BASICO"
+                          },
+                          "disponible": {
+                            "type": "boolean",
+                            "example": true
+                          },
+                          "esGratis": {
+                            "type": "boolean",
+                            "example": false
+                          },
+                          "diasPrueba": {
+                            "type": "integer",
+                            "example": 7
+                          },
+                          "tarifas": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "_id": {
+                                  "type": "string",
+                                  "example": "6b1c300068bd7e032aa68121"
+                                },
+                                "codigo": {
+                                  "type": "string",
+                                  "example": "BASICO_MENSUAL_V1"
+                                },
+                                "periodo": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "enum": ["MENSUAL", "ANUAL", null],
+                                  "example": "MENSUAL"
+                                },
+                                "dias": {
+                                  "type": "integer",
+                                  "example": 30
+                                },
+                                "activa": {
+                                  "type": "boolean",
+                                  "example": true
+                                },
+                                "vigenteDesde": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "example": "2026-12-11T00:00:00.000Z"
+                                },
+                                "vigenteHasta": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "nullable": true,
+                                  "example": null
+                                },
+                                "ui": {
+                                  "type": "object",
+                                  "nullable": true,
+                                  "properties": {
+                                    "etiqueta": {
+                                      "type": "string",
+                                      "nullable": true,
+                                      "example": "Mensual"
+                                    },
+                                    "cadencia": {
+                                      "type": "string",
+                                      "nullable": true,
+                                      "example": "/ mes"
+                                    }
+                                  }
+                                },
+                                "precios": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "precio": {
+                                        "type": "number",
+                                        "example": 6900
+                                      },
+                                      "divisaId": {
+                                        "type": "string",
+                                        "example": "6b1c202f68bd7e032aa68033"
+                                      },
+                                      "codigoIso": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "example": "COP"
+                                      },
+                                      "simbolo": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "example": "$"
+                                      },
+                                      "nombreDivisa": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "example": "Pesos Colombianos"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "limites": {
+                            "type": "object",
+                            "properties": {
+                              "maxCuentas": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": null
+                              },
+                              "maxMovimientosMes": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": 5000
+                              },
+                              "maxCategorias": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": 100
+                              },
+                              "nivelAprendeMax": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": 8
+                              },
+                              "adjuntos": {
+                                "type": "boolean",
+                                "example": true
+                              }
+                            }
+                          },
+                          "ui": {
+                            "type": "object",
+                            "properties": {
+                              "visibleEnRegistro": {
+                                "type": "boolean",
+                                "example": true
+                              },
+                              "caracteristicas": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "example": [
+                                  "Todo lo de Gratis, con cuentas ilimitadas",
+                                  "Presupuesto, deudas y préstamos",
+                                  "Metas y 1 natillera"
+                                ]
+                              },
+                              "nombre": {
+                                "type": "string",
+                                "example": "Básico"
+                              },
+                              "descripcion": {
+                                "type": "string",
+                                "example": "Para planear el mes, salir de deudas y ahorrar."
+                              },
+                              "orden": {
+                                "type": "integer",
+                                "example": 2
+                              },
+                              "icono": {
+                                "type": "string",
+                                "example": "ion:rocket-outline"
+                              },
+                              "tono": {
+                                "type": "string",
+                                "enum": ["neutro", "info", "brand"],
+                                "example": "info"
+                              },
+                              "insignia": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "Para empezar"
+                              },
+                              "insigniaTono": {
+                                "type": "string",
+                                "nullable": true,
+                                "enum": ["info", "warn", null],
+                                "example": "info"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parámetros de consulta inválidos o body no permitido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": {"type": "string", "example": "field"},
+                          "msg": {"type": "string", "example": "divisa debe ser un código ISO de 3 letras (ej: COP, USD)"},
+                          "path": {"type": "string", "example": "divisa"},
+                          "location": {"type": "string", "example": "query"}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno del servidor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Error interno al obtener los planes"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
