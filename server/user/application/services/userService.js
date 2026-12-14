@@ -190,42 +190,6 @@ class UserService {
     }
     return deletedUser;
   }
-  // async getUserByNickAndPassword(nick, password) {
-  //   // Lógica para obtener el usuario desde el repositorio
-  //   const user = await this.userRepository.getNickByNickAndPassword(
-  //     nick,
-  //     password
-  //   );
-
-  //   if (!user) {
-  //     throw new Error(
-  //       JSON.stringify({
-  //         status: 404,
-  //         message: 'User not found or invalid credentials',
-  //       })
-  //     );
-  //   }
-
-  //   return user.nick; // Devuelve el nickname si las credenciales son correctas
-  // }
-  // async getUserbyNickAndPassword(body) {
-  //   const [user] = await this.userRepository.getNick(body);
-
-  //   if (!user)
-  //     throw new Error(
-  //       JSON.stringify({ status: 404, message: 'usuario service' })
-  //     );
-  //   const token = await this.userRepository.getPassword(body.password, user);
-  //   if (!token)
-  //     throw new Error(
-  //       JSON.stringify({ status: 404, message: 'pasword service' })
-  //     );
-  //   return token;
-  // }
-
-  // async searchUsersByName(name) {
-  //   return await this.userRepository.searchByName(name);
-  // }
 }
 
 module.exports = UserService;

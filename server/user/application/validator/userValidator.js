@@ -51,6 +51,15 @@ class UserValidator {
         .isMongoId()
         .withMessage("El planId debe ser un ObjectId válido"),
 
+      // Validación para la tarifa del plan (ObjectId de 24 caracteres hexadecimales)
+      body("tarifaId")
+        .notEmpty()
+        .withMessage("El tarifaId es obligatorio")
+        .isString()
+        .withMessage("El tarifaId debe ser una cadena de texto")
+        .isMongoId()
+        .withMessage("El tarifaId debe ser un ObjectId válido"),
+
       // Validación de género
       body("genero")
         .exists()
@@ -66,7 +75,7 @@ class UserValidator {
         "La fecha de nacimiento debe ser una fecha válida en formato ISO8601",
         "Debes ser mayor o igual a 18 años para registrarte"
       ),
-        
+
       // Validación para el avatar
       body("avatar")
         .optional()
@@ -122,27 +131,51 @@ class UserValidator {
   validateUserUpdateById = () => {
     return [
       // Validación de FullName
-      body("nombre").notEmpty().withMessage("El nombre es obligatorio").isString(),
+      body("nombre")
+        .isString()
+        .withMessage("El nombre debe ser texto")
+        .trim()
+        .notEmpty()
+        .withMessage("El nombre no puede estar vacío"),
 
-      // Validación de email
+      body("apellido")
+        .isString()
+        .withMessage("El apellido debe ser texto")
+        .trim()
+        .notEmpty()
+        .withMessage("El apellido no puede estar vacío"),
+
       body("email")
         .notEmpty()
         .withMessage("Agregar un correo electrónico")
+        .isString()
         .isEmail()
         .withMessage("Por favor, introduce una dirección de correo electrónico válida"),
 
-      // para el plan
+      // Validación para el plan de usuario
       body("planId")
-        .exists()
-        .withMessage("planId is required")
-        .custom((value) => ["free", "basic", "premium"].includes(value?.toLowerCase()))
-        .withMessage("Plan debe ser una opcion valida"),
+        .notEmpty()
+        .withMessage("El planId es obligatorio")
+        .isString()
+        .withMessage("El planId debe ser una cadena de texto")
+        .isMongoId()
+        .withMessage("El planId debe ser un ObjectId válido"),
 
-      // para el avatar
+      // Validación para la tarifa del plan
+      body("tarifaId")
+        .notEmpty()
+        .withMessage("El tarifaId es obligatorio")
+        .isString()
+        .withMessage("El tarifaId debe ser una cadena de texto")
+        .isMongoId()
+        .withMessage("El tarifaId debe ser un ObjectId válido"),
+
+      body("genero").isIn(["Femenino", "Masculino"]).withMessage("Género debe ser Femenino o Masculino"),
+
       body("avatar")
-        .optional()
+        .optional({nullable: true})
         .isURL({protocols: ["http", "https"], require_protocol: true})
-        .withMessage("avatar must be a valid URL")
+        .withMessage("El avatar debe ser una URL válida")
         .matches(/\.(jpg|jpeg|png|gif|webp)$/i)
         .withMessage("El avatar debe ser un enlace de imagen"),
 
