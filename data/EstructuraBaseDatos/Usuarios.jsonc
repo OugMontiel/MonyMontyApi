@@ -19,7 +19,8 @@
   "estado": "ACTIVO", // Control de acceso: ACTIVO, SUSPENDIDO, INACTIVO
   "suscripcion": {
     "planId": "ObjectId('...')", // Referencia al _id de 'planes'
-    "tarifaId": "ObjectId('...')" // Referencia al _id de la tarifa contratada en 'planes.tarifas'
+    "tarifaId": "ObjectId('...')", // Referencia al _id de la tarifa contratada en 'planes.tarifas'
+    "vigenteHasta": "ISODate()" // Fecha límite de vigencia sincronizada desde la última factura pagada (null si no vence)
   },
 
   /* --- AUDITORÍA LEGAL --- */

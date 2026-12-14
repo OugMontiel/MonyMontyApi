@@ -88,6 +88,19 @@ class authRepository {
     }
   }
 
+  async actualizarVigenciaSuscripcion(userId, vigenteHasta) {
+    try {
+      const {ObjectId} = require("mongodb");
+      const filtro = {_id: new ObjectId(userId)};
+      const datosSet = {"suscripcion.vigenteHasta": vigenteHasta};
+
+      return await authModel.upDateUsuario(filtro, datosSet);
+    } catch (error) {
+      if (error instanceof HttpError) throw error;
+      throw new RepositoryError();
+    }
+  }
+
   async validarTokenSesion(userId, token) {
     try {
       const usuario = await authModel.getUserByIdAndSessionToken(userId, token);
