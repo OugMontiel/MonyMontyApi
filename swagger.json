@@ -158,7 +158,28 @@
                   "properties": {
                     "message": {
                       "type": "string",
-                      "example": "No autorizado, contraseña incorrecta"
+                      "example": "Credenciales inválidas"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cuenta suspendida, inactiva o sin plan válido asignado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": ["ACCOUNT_SUSPENDED", "ACCOUNT_INACTIVE", "PLAN_INVALID"],
+                      "example": "ACCOUNT_SUSPENDED"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Tu cuenta está suspendida. Contacta soporte para más información."
                     }
                   }
                 }
@@ -279,6 +300,7 @@
                   "email",
                   "password",
                   "planId",
+                  "tarifaId",
                   "acceptLegal",
                   "legalVersion"
                 ],
@@ -322,7 +344,20 @@
                     "type": "string",
                     "pattern": "^[0-9a-fA-F]{24}$",
                     "description": "ObjectId (24 caracteres hexadecimales) de un plan activo y disponible en la colección 'planes'",
-                    "example": "65f1a2b3c4d5e6f7a8b9c0d1"
+                    "example": "6b1c300068bd7e032aa68102"
+                  },
+                  "tarifaId": {
+                    "type": "string",
+                    "pattern": "^[0-9a-fA-F]{24}$",
+                    "description": "ObjectId (24 caracteres hexadecimales) de una tarifa activa dentro de planes.tarifas",
+                    "example": "6b1c300068bd7e032aa68121"
+                  },
+                  "avatar": {
+                    "type": "string",
+                    "format": "uri",
+                    "nullable": true,
+                    "description": "URL opcional de imagen para el avatar (jpg, jpeg, png, gif, webp)",
+                    "example": "https://ejemplo.com/avatar.png"
                   },
                   "acceptLegal": {
                     "type": "boolean",
@@ -363,15 +398,24 @@
                           "type": "string",
                           "example": "carlos.montiel@ejemplo.com"
                         },
-                        "planId": {
-                          "type": "string",
-                          "example": "65f1a2b3c4d5e6f7a8b9c0d1"
-                        },
-                        "periodoFin": {
-                          "type": "string",
-                          "format": "date-time",
-                          "nullable": true,
-                          "example": "2026-12-22T00:00:00.000Z"
+                        "suscripcion": {
+                          "type": "object",
+                          "properties": {
+                            "planId": {
+                              "type": "string",
+                              "example": "6b1c300068bd7e032aa68102"
+                            },
+                            "tarifaId": {
+                              "type": "string",
+                              "example": "6b1c300068bd7e032aa68121"
+                            },
+                            "periodoFin": {
+                              "type": "string",
+                              "format": "date-time",
+                              "nullable": true,
+                              "example": "2026-12-22T00:00:00.000Z"
+                            }
+                          }
                         }
                       }
                     }
