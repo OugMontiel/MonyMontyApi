@@ -16,6 +16,18 @@ class FacturacionRepository {
       };
     }
   }
+
+  async obtenerUltimaPagadaPorUsuario(usuarioId) {
+    try {
+      return await this.facturacionModel.buscarUltimaPagadaPorUsuario(usuarioId);
+    } catch (error) {
+      console.error("Error en repositorio - obtener ultima facturacion del usuario:", error);
+      throw {
+        status: 500,
+        message: "Error al consultar la facturación de la base de datos",
+      };
+    }
+  }
 }
 
 module.exports = new FacturacionRepository();
