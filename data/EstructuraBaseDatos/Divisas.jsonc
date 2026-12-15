@@ -1,32 +1,33 @@
 /**
  * ARCHIVO: divisa.schema.jsonc
  * DESCRIPCIÓN: Estructura de la colección 'Divisas'.
- * NOTA: Almacena las monedas soportadas por el sistema. El _id es el código ISO (ej: COP, USD).
+ * NOTA: Almacena las monedas soportadas por el sistema.
  */
 {
-  "_id": "COP", // Código ISO de la moneda como identificador único
+  "_id": "ObjectId('...')",
+  "codigoIso": "COP", // Código ISO 4217 único e indexado (ej: "COP", "USD")
   "nombre": "Pesos Colombianos",
   "simbolo": "$",
   "tipo": "DIVISA",
 
   /* --- TIMESTAMPS DE CICLO DE VIDA --- */
-  "createdAt": ISODate(),
-  "updatedAt": ISODate(),
-  "deletedAt": ISODate(), // Solo se llena si se deshabilita la moneda
+  "createdAt": "ISODate()",
+  "updatedAt": "ISODate()",
+  "deletedAt": "ISODate()", // Solo se llena si se deshabilita la moneda
 
   /* --- TRAZABILIDAD Y AUDITORÍA --- */
   "auditoria": {
     "creadoPor": {
-      "usuarioId": ObjectId("..."),
-      "nombre": "Montiel"
+      "usuarioId": "ObjectId('...')",
+      "nombre": "Montiel",
     },
     "editadoPor": {
-      "usuarioId": ObjectId("..."),
-      "nombre": "Montiel"
+      "usuarioId": "ObjectId('...')",
+      "nombre": "Montiel",
     },
     "eliminadoPor": {
-      "usuarioId": ObjectId("..."),
-      "nombre": "Montiel"
-    }
-  }
+      "usuarioId": "ObjectId('...')",
+      "nombre": "Montiel",
+    },
+  },
 }

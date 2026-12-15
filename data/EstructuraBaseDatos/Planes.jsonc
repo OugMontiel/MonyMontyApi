@@ -1,37 +1,90 @@
 /**
  * ARCHIVO: plan.schema.jsonc
- * DESCRIPCIÓN: Estructura de la colección 'Planes'.
- * NOTA: Define las reglas de negocio y límites técnicos para cada nivel de suscripción (SaaS).
+ * DESCRIPCIÓN: Estructura de la colección 'planes'.
+ * NOTA: 1 documento por nivel de plan (FREE, BASICO, PREMIUM) con tarifas embebidas versionadas.
+ *       Las tarifas nunca se sobreescriben al cambiar de precio; se desactiva la anterior (activa: false)
+ *       y se agrega una nueva con su propio _id para mantener el precio histórico (grandfathering).
  */
 {
-  "_id": "BASICO", // Identificador semántico: [BASICO | PRO | PLUS]
-  "nombre": "Plan Básico", 
-  
-  /* --- REGLAS Y LÍMITES --- */
+  "_id": "ObjectId('...')", // Identificador único del plan
+  "codigo": "BASICO", // Identificador único semántico (ej: FREE, BASICO, PREMIUM)
+  "familia": "BASICO", // Familia/nivel para validar beneficio de prueba 1 sola vez por nivel
+
+  /* --- COMERCIAL Y PRUEBA --- */
+  "disponible": true, // true si el plan está habilitado en el sistema
+  "esGratis": false, // true solo en FREE
+  "diasPrueba": 7, // Días bonificados en primera compra/prueba (0 en FREE, 7 en BASICO, 14 en PREMIUM)
+
+  /* --- TARIFAS VERSIONADAS --- */
+  "tarifas": [
+    {
+      "_id": "ObjectId('...')", // Identificador único de esta tarifa (referenciado por usuarios.suscripcion.tarifaId)
+      "codigo": "BASICO_MENSUAL_V1", // Código único versionado de la tarifa
+      "periodo": "MENSUAL", // MENSUAL | ANUAL | null (null en FREE)
+      "dias": 30, // Duración base en días (90 en FREE, 30 en MENSUAL, 365 en ANUAL)
+      "activa": true, // false cuando se reemplaza por una nueva versión de precio (usuarios viejos la conservan)
+      "precios": [
+        {
+          "precio": 6900,
+          "divisaId": "ObjectId('...')" // Referencia al _id de 'divisas' (ej. COP)
+        },
+        {
+          "precio": 2,
+          "divisaId": "ObjectId('...')" // Referencia al _id de 'divisas' (ej. USD)
+        }
+      ],
+      "vigenteDesde": "ISODate()", // Inicio de vigencia comercial
+      "vigenteHasta": null, // Se llena al desactivar esta versión de tarifa
+      "ui": {
+        "etiqueta": "Mensual", // Etiqueta visible del periodo en el selector (null en FREE)
+        "cadencia": "/ mes" // Texto junto al precio (ej: "/ mes", "/ año", "para siempre", "pago único")
+      }
+    }
+  ],
+
+  /* --- REGLAS Y LÍMITES TÉCNICOS (null = ilimitado) --- */
   "limites": {
-    "maxMovimientosMes": 500, // Límite de transacciones permitidas por mes
-    "maxCategorias": 10,       // Límite de categorías personalizadas por usuario
-    "adjuntos": true          // Permiso para subir imágenes/recibos (imgUrl)
+    "maxCuentas": null, // Límite de cuentas/entidades (3 en FREE, null en pagos)
+    "maxMovimientosMes": 5000, // Límite de transacciones permitidas por mes
+    "maxCategorias": 100, // Límite de categorías personalizadas por usuario
+    "nivelAprendeMax": 8, // Nivel máximo de contenido educativo
+    "adjuntos": true // Permiso para subir imágenes/recibos (imgUrl)
   },
 
-  /* --- TIMESTAMPS DE CICLO DE VIDA --- */
-  "createdAt": ISODate(), // Fecha exacta de registro
-  "updatedAt": ISODate(), // Se actualiza en cada modificación del perfil
-  "deletedAt": ISODate(), // Se llena solo si el usuario solicita baja (Soft Delete)
+  /* --- CATÁLOGO Y PRESENTACIÓN UI --- */
+  "ui": {
+    "visibleEnRegistro": true, // true si se muestra en el paso de registro
+    "caracteristicas": [
+      "Todo lo de Gratis, con cuentas ilimitadas",
+      "Presupuesto, deudas y préstamos",
+      "Metas y 1 natillera"
+    ],
+    "nombre": "Básico", // Nombre visible en la UI
+    "descripcion": "Para planear el mes, salir de deudas y ahorrar.",
+    "orden": 2, // Orden determinístico de renderizado
+    "icono": "ion:rocket-outline", // Icono semántico para la UI
+    "tono": "info", // Token visual: neutro | info | brand
+    "insignia": "Para empezar", // Badge promocional o null
+    "insigniaTono": "info" // Token visual del badge: info | warn | null
+  },
 
-  /* --- TRAZABILIDAD Y AUDITORÍA --- */
+  /* --- TIMESTAMPS Y AUDITORÍA --- */
+  "createdAt": "ISODate()", // Fecha exacta de registro
+  "updatedAt": "ISODate()", // Se actualiza en cada modificación del perfil
+  "deletedAt": "ISODate()", // Se llena solo si el usuario solicita baja (Soft Delete)
+
   "auditoria": {
     "creadoPor": {
-      "usuarioId": ObjectId("..."),
-      "nombre": "SISTEMA"
+      "usuarioId": "ObjectId('...')",
+      "nombre": "SISTEMA",
     },
     "editadoPor": {
-      "usuarioId": ObjectId("..."),
-      "nombre": "SISTEMA"
+      "usuarioId": "ObjectId('...')",
+      "nombre": "SISTEMA",
     },
     "eliminadoPor": {
-      "usuarioId": ObjectId("..."),
-      "nombre": "SISTEMA"
-    }
-  }
+      "usuarioId": "ObjectId('...')",
+      "nombre": "SISTEMA",
+    },
+  },
 }

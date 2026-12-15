@@ -3,6 +3,7 @@ const jwt = require("jsonwebtoken");
 
 const {validationResult} = require("express-validator");
 const UserService = require("../services/userService");
+const handleError = require("../../../core/application/controllers/handleError");
 
 class UserController {
   constructor() {
@@ -24,26 +25,16 @@ class UserController {
       // Validar si hay errores
       if (!this.validarExpres(req, res)) return;
 
-      if (!req.body.avatar) {
-        req.body.avatar = null;
-      }
-
-      // Verificar si ya existe el correo
-      const existente = await this.insUserService.validarSiExisteUsuarioPorEmail(req.body.email);
-      if (existente) {
-        return res.status(400).json({message: "El correo ya está registrado."});
-      }
-
-      // Crear el usuario
+      // Crear el usuario y su facturación inicial de forma atómica
       const user = await this.insUserService.createUser(req.body);
 
       // Responder con éxito
-      res.status(201).json(user);
+      return res.status(201).json({
+        message: "Tu cuenta fue creada con éxito.",
+        user,
+      });
     } catch (error) {
-      // console.error("Error:", error);
-
-      const errorObj = JSON.parse(error.message);
-      res.status(errorObj.status).json({message: errorObj.message});
+      return handleError(res, error);
     }
   }
   // obtener un Usuario por ID
@@ -98,12 +89,12 @@ class UserController {
       // Validar si hay errores
       if (!this.validarExpres(req, res)) return;
 
-      if (!req.body.avatar) {
+      if (req.body.avatar === "") {
         req.body.avatar = null;
       }
 
       // Actualizar el Usuario
-      const user = await this.insUserService.updateUser(req.params.id, req.body);
+      const user = await this.insUserService.updateUser(req.params.id, req.body, req.session?.usuario);
       // Responder con éxito
       res.status(200).json(user);
     } catch (error) {
@@ -117,7 +108,7 @@ class UserController {
       // Validar si hay errores
       if (!this.validarExpres(req, res)) return;
       // Borrar el Usuario
-      const user = await this.insUserService.deleteUser(req.params.id);
+      const user = await this.insUserService.deleteUser(req.params.id, req.session?.usuario);
       // Este código indica que la solicitud fue exitosa y que el recurso ha sido eliminado, pero no hay contenido adicional para enviar en la respuesta.
       res.status(204).json(user);
       // En algunos casos, 200 OK también puede ser utilizado si la respuesta incluye información adicional o confirmación sobre la eliminación. Sin embargo, 204 No Content es la opción más estándar para indicar que un recurso ha sido eliminado y no hay contenido adicional en la respuesta.

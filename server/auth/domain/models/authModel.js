@@ -13,9 +13,10 @@ class authModel {
   async getUserByEmail(Email) {
     try {
       const collection = this.dbConnection.db.collection("user");
+      const emailNormalizado = typeof Email === "string" ? Email.trim().toLowerCase() : Email;
       const [res] = await collection
         .find(
-          {email: Email},
+          {email: emailNormalizado, deletedAt: null},
           {
             projection: {
               auditoria: 0,
@@ -51,7 +52,7 @@ class authModel {
   async getUserFromToken(token) {
     try {
       const collection = this.dbConnection.db.collection("user");
-      const [res] = await collection.find({tokenRecuperacion: token}).toArray();
+      const [res] = await collection.find({tokenRecuperacion: token, deletedAt: null}).toArray();
       return res;
     } catch (error) {
       if (error instanceof HttpError) throw error;
@@ -67,9 +68,14 @@ class authModel {
           {
             _id: new ObjectId(userId),
             tokenSesion: token,
+            deletedAt: null,
           },
           {
             projection: {
+              _id: 1,
+              email: 1,
+              estado: 1,
+              suscripcion: 1,
               tokenSesion: 1,
             },
           }

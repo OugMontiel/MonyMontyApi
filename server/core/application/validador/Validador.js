@@ -144,6 +144,45 @@ class Validador {
     body(field).notEmpty().withMessage(mensaje).isISO8601().withMessage(mensajeTipo);
 
   /**
+   * Valida que una fecha en formato ISO8601 corresponda a una edad mínima (calculada contra la fecha del servidor).
+   *
+   * @param {string} field - Nombre del campo a validar.
+   * @param {number} [minAge=18] - Edad mínima requerida en años.
+   * @param {string} [mensaje=`El campo ${field} es obligatorio`] - Mensaje si está vacío.
+   * @param {string} [mensajeTipo=`El campo ${field} debe tener formato ISO8601`] - Mensaje si no es fecha válida.
+   * @param {string} [mensajeEdad=`Debes ser mayor o igual a ${minAge} años`] - Mensaje si no cumple la edad mínima.
+   * @returns {import("express-validator").ValidationChain} Cadena de validación de express-validator.
+   */
+  requiredMinAge = (
+    field,
+    minAge = 18,
+    mensaje = `El campo ${field} es obligatorio`,
+    mensajeTipo = `El campo ${field} debe tener formato ISO8601`,
+    mensajeEdad = `Debes ser mayor o igual a ${minAge} años`
+  ) =>
+    body(field)
+      .notEmpty()
+      .withMessage(mensaje)
+      .isISO8601()
+      .withMessage(mensajeTipo)
+      .custom((value) => {
+        const birthDate = new Date(value);
+        if (Number.isNaN(birthDate.getTime())) {
+          throw new Error(mensajeTipo);
+        }
+        const today = new Date();
+        let age = today.getUTCFullYear() - birthDate.getUTCFullYear();
+        const monthDiff = today.getUTCMonth() - birthDate.getUTCMonth();
+        if (monthDiff < 0 || (monthDiff === 0 && today.getUTCDate() < birthDate.getUTCDate())) {
+          age--;
+        }
+        if (age < minAge) {
+          throw new Error(mensajeEdad);
+        }
+        return true;
+      });
+
+  /**
    * Valida que un campo obligatorio sea un objeto.
    *
    * @param {string} field - Nombre del campo a validar.

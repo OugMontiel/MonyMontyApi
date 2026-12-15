@@ -8,7 +8,7 @@
 
   /* --- CLASIFICACIÓN DEL EVENTO --- */
   "tipo": "EDITADO", // [CREADO | EDITADO | ELIMINADO | RESTAURADO]
-  "coleccion": "MOVIMIENTO", // [MOVIMIENTO | USUARIO | CATEGORIA | ENTIDAD | DIVISA]
+  "coleccion": "MOVIMIENTO", // [MOVIMIENTO | USUARIO | CATEGORIA | ENTIDAD | DIVISA | PLAN | FACTURACION]
 
   /* --- REFERENCIAS --- */
   "documentoId": "ObjectId('...')", // ID del registro afectado

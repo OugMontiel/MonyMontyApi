@@ -6,23 +6,23 @@ class User {
     // Crear una única instancia de conexión a la base de datos
     this.dbConnection = ConnectToDatabase;
   }
-  async createUser(userData) {
+  async createUser(userData, {session} = {}) {
     try {
-      // console.log("Datos del usuario a insertar:", userData);
-
-      // console.log("Conexión abierta:", this.dbConnection.db?.databaseName);
       const collection = this.dbConnection.db.collection("user");
-      const res = await collection.insertMany([userData]);
+      const options = session ? {session} : {};
+      const res = await collection.insertOne(userData, options);
       return res;
     } catch (error) {
+      if (error?.code === 11000) {
+        throw error;
+      }
       throw new Error(`Error al insertar usuario: ${error.message}`);
     }
   }
   async findById(id) {
     try {
       const collection = this.dbConnection.db.collection("user");
-      const [res] = await collection.find({_id: new ObjectId(id)}).toArray();
-      return res;
+      return await collection.findOne({_id: new ObjectId(id), deletedAt: null});
     } catch (error) {
       throw new Error(`Error al Buscar usuario: ${error.message}`);
     }
@@ -30,27 +30,33 @@ class User {
   async updateById(id, updateData) {
     try {
       const collection = this.dbConnection.db.collection("user");
-      const res = await collection.updateOne({_id: new ObjectId(id)}, {$set: updateData}, {upsert: false});
-      // console.log("Resultado de la actualización:", res);
-      return res;
-    } catch (error) {
+      return await collection.updateOne({_id: new ObjectId(id), deletedAt: null}, {$set: updateData}, {upsert: false});
+    } catch {
       throw new Error(JSON.stringify({status: 500, message: "Error updating user"}));
     }
   }
-  async deleteUser(id) {
+  async deleteUser(id, eliminadoPor = null) {
     try {
       const collection = this.dbConnection.db.collection("user");
-      const res = await collection.deleteMany({_id: new ObjectId(id)});
-      return res;
-    } catch (error) {
-      throw new Error(JSON.stringify({status: 500, message: "Error updating user"}));
+      const now = new Date();
+      const setData = {
+        estado: "INACTIVO",
+        tokenSesion: "",
+        updatedAt: now,
+        deletedAt: now,
+      };
+      if (eliminadoPor) {
+        setData["auditoria.eliminadoPor"] = eliminadoPor;
+      }
+      return await collection.updateOne({_id: new ObjectId(id), deletedAt: null}, {$set: setData});
+    } catch {
+      throw new Error(JSON.stringify({status: 500, message: "Error deleting user"}));
     }
   }
   async findByEmail(email) {
     try {
       const collection = this.dbConnection.db.collection("user");
-      const res = await collection.findOne({email});
-      return res;
+      return await collection.findOne({email, deletedAt: null});
     } catch (error) {
       throw new Error(`Error al Buscar usuario por email: ${error.message}`);
     }

@@ -22,6 +22,7 @@ const movRoutes = require("./server/movimiento/application/routes/movRoutes");
 const entidadRoutes = require("./server/entidad/application/routes/entidadRoutes");
 const categoriaRoutes = require("./server/categoria/application/routes/categoriaRoutes");
 const divisaRoutes = require("./server/divisa/application/routes/divisaRoutes");
+const planRoutes = require("./server/plan/application/routes/planRoutes");
 
 // Inicializar la app Express
 const app = express();
@@ -127,6 +128,7 @@ if (process.env.SWAGGER_ENABLED === "true" || process.env.NODE_ENV !== "producti
 // Rutas API
 app.use("/auth", authRouter);
 app.use("/user", userRoutes);
+app.use("/plan", planRoutes);
 app.use("/movimiento", isAuthenticated, movRoutes);
 app.use("/entidad", isAuthenticated, entidadRoutes);
 app.use("/categoria", isAuthenticated, categoriaRoutes);
