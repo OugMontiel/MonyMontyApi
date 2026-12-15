@@ -130,8 +130,8 @@ class UserValidator {
 
   validateUserUpdateById = () => {
     return [
-      // Validación de FullName
       body("nombre")
+        .optional()
         .isString()
         .withMessage("El nombre debe ser texto")
         .trim()
@@ -139,6 +139,7 @@ class UserValidator {
         .withMessage("El nombre no puede estar vacío"),
 
       body("apellido")
+        .optional()
         .isString()
         .withMessage("El apellido debe ser texto")
         .trim()
@@ -146,31 +147,16 @@ class UserValidator {
         .withMessage("El apellido no puede estar vacío"),
 
       body("email")
+        .optional()
+        .isString()
+        .withMessage("El correo electrónico debe ser texto")
+        .customSanitizer((value) => (typeof value === "string" ? value.trim().toLowerCase() : value))
         .notEmpty()
         .withMessage("Agregar un correo electrónico")
-        .isString()
         .isEmail()
         .withMessage("Por favor, introduce una dirección de correo electrónico válida"),
 
-      // Validación para el plan de usuario
-      body("planId")
-        .notEmpty()
-        .withMessage("El planId es obligatorio")
-        .isString()
-        .withMessage("El planId debe ser una cadena de texto")
-        .isMongoId()
-        .withMessage("El planId debe ser un ObjectId válido"),
-
-      // Validación para la tarifa del plan
-      body("tarifaId")
-        .notEmpty()
-        .withMessage("El tarifaId es obligatorio")
-        .isString()
-        .withMessage("El tarifaId debe ser una cadena de texto")
-        .isMongoId()
-        .withMessage("El tarifaId debe ser un ObjectId válido"),
-
-      body("genero").isIn(["Femenino", "Masculino"]).withMessage("Género debe ser Femenino o Masculino"),
+      body("genero").optional().isIn(["Femenino", "Masculino"]).withMessage("Género debe ser Femenino o Masculino"),
 
       body("avatar")
         .optional({nullable: true})
@@ -178,13 +164,6 @@ class UserValidator {
         .withMessage("El avatar debe ser una URL válida")
         .matches(/\.(jpg|jpeg|png|gif|webp)$/i)
         .withMessage("El avatar debe ser un enlace de imagen"),
-
-      // Validación de password (asegurarse que la contraseña no esté en texto plano)
-      body("password")
-        .notEmpty()
-        .withMessage("Agregar una contraseña")
-        .isLength({min: 8})
-        .withMessage("La contraseña debe tener al menos 8 caracteres"),
 
       // Reglas reutilizables desde el Validador global
       Validador.isValidObjectId(),

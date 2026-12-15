@@ -42,9 +42,9 @@ class UserRepository {
       throw new Error(JSON.stringify({status: 500, message: "Error updating user"}));
     }
   }
-  async deleteUser(id) {
+  async deleteUser(id, eliminadoPor = null) {
     try {
-      return await this.insUserModelo.deleteUser(id);
+      return await this.insUserModelo.deleteUser(id, eliminadoPor);
     } catch (error) {
       console.error("Error:", error);
       throw new Error(JSON.stringify({status: 404, message: "Error deleting user"}));

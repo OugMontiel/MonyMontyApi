@@ -203,7 +203,15 @@ class UserService {
     delete user.password;
     return user;
   }
-  async updateUser(id, data) {
+  _construirActorAuditoria(actor, fallbackId) {
+    const usuarioId = actor?._id ? new ObjectId(actor._id) : new ObjectId(fallbackId);
+    const nombreCompleto = [actor?.nombre, actor?.apellido].filter(Boolean).join(" ").trim();
+    return {
+      usuarioId,
+      nombre: nombreCompleto || actor?.email || "SISTEMA",
+    };
+  }
+  async updateUser(id, data, actor = null) {
     const permitidos = omitBy(pick(data, ["nombre", "apellido", "email", "genero", "avatar"]), isUndefined);
 
     const camposPermitidos = {
@@ -213,6 +221,7 @@ class UserService {
         return valor;
       }),
       updatedAt: new Date(),
+      "auditoria.editadoPor": this._construirActorAuditoria(actor, id),
     };
 
     const updatedUser = await this.userRepository.updateById(id, camposPermitidos);
@@ -221,8 +230,9 @@ class UserService {
     }
     return updatedUser;
   }
-  async deleteUser(id) {
-    const deletedUser = await this.userRepository.deleteUser(id);
+  async deleteUser(id, actor = null) {
+    const eliminadoPor = this._construirActorAuditoria(actor, id);
+    const deletedUser = await this.userRepository.deleteUser(id, eliminadoPor);
     if (!deletedUser || deletedUser.modifiedCount === 0) {
       throw new Error(JSON.stringify({status: 404, message: "User not found or could not be deleted"}));
     }

@@ -35,21 +35,20 @@ class User {
       throw new Error(JSON.stringify({status: 500, message: "Error updating user"}));
     }
   }
-  async deleteUser(id) {
+  async deleteUser(id, eliminadoPor = null) {
     try {
       const collection = this.dbConnection.db.collection("user");
       const now = new Date();
-      return await collection.updateOne(
-        {_id: new ObjectId(id), deletedAt: null},
-        {
-          $set: {
-            estado: "INACTIVO",
-            tokenSesion: "",
-            updatedAt: now,
-            deletedAt: now,
-          },
-        }
-      );
+      const setData = {
+        estado: "INACTIVO",
+        tokenSesion: "",
+        updatedAt: now,
+        deletedAt: now,
+      };
+      if (eliminadoPor) {
+        setData["auditoria.eliminadoPor"] = eliminadoPor;
+      }
+      return await collection.updateOne({_id: new ObjectId(id), deletedAt: null}, {$set: setData});
     } catch {
       throw new Error(JSON.stringify({status: 500, message: "Error deleting user"}));
     }
