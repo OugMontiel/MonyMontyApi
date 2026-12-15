@@ -22,8 +22,7 @@ class User {
   async findById(id) {
     try {
       const collection = this.dbConnection.db.collection("user");
-      const [res] = await collection.find({_id: new ObjectId(id)}).toArray();
-      return res;
+      return await collection.findOne({_id: new ObjectId(id), deletedAt: null});
     } catch (error) {
       throw new Error(`Error al Buscar usuario: ${error.message}`);
     }
@@ -31,27 +30,34 @@ class User {
   async updateById(id, updateData) {
     try {
       const collection = this.dbConnection.db.collection("user");
-      const res = await collection.updateOne({_id: new ObjectId(id)}, {$set: updateData}, {upsert: false});
-      // console.log("Resultado de la actualización:", res);
-      return res;
-    } catch (error) {
+      return await collection.updateOne({_id: new ObjectId(id), deletedAt: null}, {$set: updateData}, {upsert: false});
+    } catch {
       throw new Error(JSON.stringify({status: 500, message: "Error updating user"}));
     }
   }
   async deleteUser(id) {
     try {
       const collection = this.dbConnection.db.collection("user");
-      const res = await collection.deleteMany({_id: new ObjectId(id)});
-      return res;
-    } catch (error) {
-      throw new Error(JSON.stringify({status: 500, message: "Error updating user"}));
+      const now = new Date();
+      return await collection.updateOne(
+        {_id: new ObjectId(id), deletedAt: null},
+        {
+          $set: {
+            estado: "INACTIVO",
+            tokenSesion: "",
+            updatedAt: now,
+            deletedAt: now,
+          },
+        }
+      );
+    } catch {
+      throw new Error(JSON.stringify({status: 500, message: "Error deleting user"}));
     }
   }
   async findByEmail(email) {
     try {
       const collection = this.dbConnection.db.collection("user");
-      const res = await collection.findOne({email});
-      return res;
+      return await collection.findOne({email, deletedAt: null});
     } catch (error) {
       throw new Error(`Error al Buscar usuario por email: ${error.message}`);
     }
